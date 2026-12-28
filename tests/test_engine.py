@@ -14,7 +14,7 @@ from src.indicators import (
     donchian_prev_low,
 )
 from src.market_data import ASSETS, Candle
-from src.paper_trader import load_or_init_state, run_tick
+from src.paper_trader import run_tick
 from src.strategies import STRATEGIES, evaluate_entry_signal, prepare_indicators
 
 
@@ -72,6 +72,29 @@ class TestIndicators(unittest.TestCase):
         self.assertEqual(d_low, min(c.low for c in cs[5:25]))
 
 
+def _fresh_state(strategy_map: dict[str, str]) -> dict:
+    return {
+        "schema_version": 1,
+        "mode": "PAPER_TRADING",
+        "created_at_utc": "2026-12-28 00:00:00 UTC",
+        "updated_at_utc": "2026-12-28 00:00:00 UTC",
+        "run_count": 0,
+        "initial_capital_usd": 1000.0,
+        "cash_balance_usd": 1000.0,
+        "realized_pnl_usd": 0.0,
+        "total_fees_usd": 0.0,
+        "closed_trades_count": 0,
+        "winning_trades_count": 0,
+        "losing_trades_count": 0,
+        "next_trade_seq": 1,
+        "strategy_profile": "TEST",
+        "strategy_map": dict(strategy_map),
+        "positions": {},
+        "last_processed_candle_ts": {},
+        "last_spot_prices": {},
+    }
+
+
 class TestStrategiesAndPaperTrader(unittest.TestCase):
     def test_all_five_strategies_defined(self) -> None:
         self.assertEqual(len(STRATEGIES), 5)
@@ -104,7 +127,7 @@ class TestStrategiesAndPaperTrader(unittest.TestCase):
         self.assertLess(sig.stop_price, 108.0)
 
         # Verify paper_trader opens position cleanly and formats report
-        st = load_or_init_state({a: "defensive_breakout" for a in ASSETS})
+        st = _fresh_state({a: "defensive_breakout" for a in ASSETS})
         candles_map = {a: cs for a in ASSETS}
         spot_map = {a: 108.5 for a in ASSETS}
         rec = run_tick(state=st, closed_candles_override=candles_map, spot_prices_override=spot_map, persist=False)
@@ -115,8 +138,7 @@ class TestStrategiesAndPaperTrader(unittest.TestCase):
 
     def test_report_mentions_when_no_trades(self) -> None:
         cs = _make_trend_candles(60, start=100.0, slope=0.0)
-        # Ensure flat last candles so E4 doesn't trigger
-        st = load_or_init_state({a: "defensive_breakout" for a in ASSETS})
+        st = _fresh_state({a: "defensive_breakout" for a in ASSETS})
         rec = run_tick(
             state=st,
             closed_candles_override={a: cs for a in ASSETS},
