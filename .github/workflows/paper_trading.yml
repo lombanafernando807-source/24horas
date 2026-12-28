@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: '0 * * * *' # Ejecuta automáticamente cada hora en punto (UTC)
   workflow_dispatch:    # Permite ejecutar manualmente para pruebas
+    inputs:
+      test_telegram:
+        description: "Enviar también un mensaje de prueba a Telegram"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -56,11 +65,9 @@ jobs:
 
           repo = os.environ["REPO"]
           title = "📊 Registro Horario — Paper Trading 24horas"
-          body_path = "data/latest_report.md"
-          with open(body_path, "r", encoding="utf-8") as f:
+          with open("data/latest_report.md", "r", encoding="utf-8") as f:
               report = f.read()
 
-          # Find existing open tracking issue by exact title
           out = subprocess.check_output(
               ["gh", "api", f"repos/{repo}/issues?state=open&per_page=100"],
               text=True,
@@ -78,8 +85,7 @@ jobs:
                   "de `BTC`, `XAUt`, `PAXG`, `ETH`, `ZEC` y `BNB` (`$1,000 USD` iniciales, sin dinero real).\n\n"
                   "Cada hora en punto UTC el workflow `.github/workflows/paper_trading.yml` publica "
                   "un nuevo comentario con precios, operaciones ejecutadas con motivo (o aviso explícito "
-                  "de sin operaciones), balance total, PnL y activos en cartera.\n\n"
-                  "💡 Activa **Watch → All Activity** en este repositorio para recibir alertas por email/app."
+                  "de sin operaciones), balance total, PnL y activos en cartera."
               )
               created = subprocess.check_output(
                   [
@@ -90,7 +96,6 @@ jobs:
                   text=True,
               )
               issue_num = json.loads(created)["number"]
-              print(f"Created tracking issue #{issue_num}")
 
           subprocess.check_call(
               [
@@ -101,35 +106,27 @@ jobs:
           print(f"Posted hourly report comment to issue #{issue_num}")
           PY
 
-      - name: Optional Telegram notification
-        if: env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+      - name: Send Telegram notification
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_TELEGRAM: ${{ inputs.test_telegram }}
         run: |
-          python3 - <<'PY'
-          import json, os, urllib.request
-          token = os.environ["TELEGRAM_BOT_TOKEN"]
-          chat_id = os.environ["TELEGRAM_CHAT_ID"]
-          with open("data/latest_report.md", "r", encoding="utf-8") as f:
-              text = f.read()[:3900]
-          data = json.dumps({"chat_id": chat_id, "text": text}).encode("utf-8")
-          req = urllib.request.Request(
-              f"https://api.telegram.org/bot{token}/sendMessage",
-              data=data,
-              headers={"Content-Type": "application/json"},
-          )
-          urllib.request.urlopen(req, timeout=15)
-          PY
+          if [ "$TEST_TELEGRAM" = "true" ]; then
+            python3 -m src.notifier test
+          fi
+          python3 -m src.notifier report
 
       - name: Optional Discord notification
-        if: env.DISCORD_WEBHOOK_URL != ''
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
           python3 - <<'PY'
           import json, os, urllib.request
-          url = os.environ["DISCORD_WEBHOOK_URL"]
+          url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+          if not url:
+              print("Discord no configurado; se omite envío.")
+              raise SystemExit(0)
           with open("data/latest_report.md", "r", encoding="utf-8") as f:
               text = f.read()[:1900]
           data = json.dumps({"content": text}).encode("utf-8")
@@ -139,4 +136,5 @@ jobs:
               headers={"Content-Type": "application/json", "User-Agent": "24horas-paper-trader/1.0"},
           )
           urllib.request.urlopen(req, timeout=15)
+          print("Reporte enviado a Discord.")
           PY

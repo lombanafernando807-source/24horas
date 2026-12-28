@@ -137,6 +137,8 @@ class TestStrategiesAndPaperTrader(unittest.TestCase):
         self.assertIn("Balance total", rec["message_markdown"])
 
     def test_report_mentions_when_no_trades(self) -> None:
+        from src.notifier import format_telegram_message
+
         cs = _make_trend_candles(60, start=100.0, slope=0.0)
         st = _fresh_state({a: "defensive_breakout" for a in ASSETS})
         rec = run_tick(
@@ -147,6 +149,12 @@ class TestStrategiesAndPaperTrader(unittest.TestCase):
         )
         self.assertEqual(rec["trades_count"], 0)
         self.assertIn("No hubo operaciones simuladas en esta hora", rec["message_markdown"])
+
+        tg_msg = format_telegram_message(rec)
+        self.assertIn("COT", tg_msg)
+        self.assertIn("Sin operaciones simuladas", tg_msg)
+        self.assertIn("Balance total:", tg_msg)
+        self.assertIn("BTC:", tg_msg)
 
 
 if __name__ == "__main__":
