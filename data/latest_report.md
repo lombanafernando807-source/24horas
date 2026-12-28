@@ -1,5 +1,5 @@
-## 🕒 Reporte Horario Paper Trading — Ejecución #1
-**Fecha/Hora (UTC):** `2026-12-28 15:39:33 UTC` | **Modo:** Simulación sin dinero real | **Perfil:** `DEFENSIVE_MIX (E4 en BTC/XAUt/PAXG/ETH/ZEC + E3 en BNB)`
+## 🕒 Reporte Horario Paper Trading — Ejecución #2
+**Fecha/Hora (UTC):** `2026-12-28 15:41:51 UTC` | **Modo:** Simulación sin dinero real | **Perfil:** `DEFENSIVE_MIX (E4 en BTC/XAUt/PAXG/ETH/ZEC + E3 en BNB)`
 
 ### 💰 Resumen Financiero
 - **Balance total (Equity):** `$1,000.00 USD` *(Capital inicial: `$1,000.00 USD`)*
@@ -12,12 +12,12 @@
 ### 📊 Precios Actuales y Estado Técnico
 | Activo | Precio Actual | Cambio 1h | Estrategia | SuperTrend | %B | Ancho BB (pct) |
 | :--- | ---: | ---: | :---: | :---: | ---: | ---: |
-| **BTC** | $48,710.00 | -0.22% | `E4` | BAJISTA | 0.42 | p82 |
-| **XAUt** | $3,580.20 | -0.11% | `E4` | BAJISTA | 0.25 | p95 |
+| **BTC** | $48,676.00 | -0.22% | `E4` | BAJISTA | 0.42 | p82 |
+| **XAUt** | $3,579.90 | -0.11% | `E4` | BAJISTA | 0.25 | p95 |
 | **PAXG** | $3,573.55 | -0.13% | `E4` | BAJISTA | 0.26 | p94 |
-| **ETH** | $1,543.18 | -0.23% | `E4` | BAJISTA | 0.33 | p94 |
-| **ZEC** | $789.00 | -0.34% | `E4` | BAJISTA | 0.44 | p61 |
-| **BNB** | $458.17 | -0.14% | `E3` | BAJISTA | 0.37 | p90 |
+| **ETH** | $1,541.48 | -0.23% | `E4` | BAJISTA | 0.33 | p94 |
+| **ZEC** | $788.00 | -0.34% | `E4` | BAJISTA | 0.44 | p61 |
+| **BNB** | $457.84 | -0.14% | `E3` | BAJISTA | 0.37 | p90 |
 
 ### 🔄 Operaciones Simuladas en esta Hora
 - **No hubo operaciones simuladas en esta hora.** Ningún activo cumplió simultáneamente las condiciones de entrada o salida de su estrategia asignada.
