@@ -1,0 +1,142 @@
+name: Hourly Paper Trading Simulation
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Ejecuta automáticamente cada hora en punto (UTC)
+  workflow_dispatch:    # Permite ejecutar manualmente para pruebas
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: paper-trading-main
+  cancel-in-progress: false
+
+jobs:
+  run-paper-trader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Execute hourly paper trading cycle
+        run: python3 -m src.paper_trader run
+
+      - name: Commit and push updated state & historical logs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(paper-trading): registro horario $(date -u '+%Y-%m-%d %H:%M UTC') [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          fi
+
+      - name: Post hourly notification to GitHub Issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+
+          repo = os.environ["REPO"]
+          title = "📊 Registro Horario — Paper Trading 24horas"
+          body_path = "data/latest_report.md"
+          with open(body_path, "r", encoding="utf-8") as f:
+              report = f.read()
+
+          # Find existing open tracking issue by exact title
+          out = subprocess.check_output(
+              ["gh", "api", f"repos/{repo}/issues?state=open&per_page=100"],
+              text=True,
+          )
+          issues = json.loads(out)
+          issue_num = None
+          for iss in issues:
+              if iss.get("title") == title and "pull_request" not in iss:
+                  issue_num = iss["number"]
+                  break
+
+          if issue_num is None:
+              intro = (
+                  "Hilo automático de notificaciones horarias para la simulación **paper trading** "
+                  "de `BTC`, `XAUt`, `PAXG`, `ETH`, `ZEC` y `BNB` (`$1,000 USD` iniciales, sin dinero real).\n\n"
+                  "Cada hora en punto UTC el workflow `.github/workflows/paper_trading.yml` publica "
+                  "un nuevo comentario con precios, operaciones ejecutadas con motivo (o aviso explícito "
+                  "de sin operaciones), balance total, PnL y activos en cartera.\n\n"
+                  "💡 Activa **Watch → All Activity** en este repositorio para recibir alertas por email/app."
+              )
+              created = subprocess.check_output(
+                  [
+                      "gh", "api", "-X", "POST", f"repos/{repo}/issues",
+                      "-f", f"title={title}",
+                      "-f", f"body={intro}",
+                  ],
+                  text=True,
+              )
+              issue_num = json.loads(created)["number"]
+              print(f"Created tracking issue #{issue_num}")
+
+          subprocess.check_call(
+              [
+                  "gh", "api", "-X", "POST", f"repos/{repo}/issues/{issue_num}/comments",
+                  "-f", f"body={report}",
+              ]
+          )
+          print(f"Posted hourly report comment to issue #{issue_num}")
+          PY
+
+      - name: Optional Telegram notification
+        if: env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          token = os.environ["TELEGRAM_BOT_TOKEN"]
+          chat_id = os.environ["TELEGRAM_CHAT_ID"]
+          with open("data/latest_report.md", "r", encoding="utf-8") as f:
+              text = f.read()[:3900]
+          data = json.dumps({"chat_id": chat_id, "text": text}).encode("utf-8")
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{token}/sendMessage",
+              data=data,
+              headers={"Content-Type": "application/json"},
+          )
+          urllib.request.urlopen(req, timeout=15)
+          PY
+
+      - name: Optional Discord notification
+        if: env.DISCORD_WEBHOOK_URL != ''
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          url = os.environ["DISCORD_WEBHOOK_URL"]
+          with open("data/latest_report.md", "r", encoding="utf-8") as f:
+              text = f.read()[:1900]
+          data = json.dumps({"content": text}).encode("utf-8")
+          req = urllib.request.Request(
+              url,
+              data=data,
+              headers={"Content-Type": "application/json", "User-Agent": "24horas-paper-trader/1.0"},
+          )
+          urllib.request.urlopen(req, timeout=15)
+          PY

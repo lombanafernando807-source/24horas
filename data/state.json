@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "mode": "PAPER_TRADING",
+  "created_at_utc": "2026-12-28 15:39:32 UTC",
+  "updated_at_utc": "2026-12-28 15:39:33 UTC",
+  "run_count": 1,
+  "initial_capital_usd": 1000.0,
+  "cash_balance_usd": 1000.0,
+  "realized_pnl_usd": 0.0,
+  "total_fees_usd": 0.0,
+  "closed_trades_count": 0,
+  "winning_trades_count": 0,
+  "losing_trades_count": 0,
+  "next_trade_seq": 1,
+  "strategy_profile": "DEFENSIVE_MIX (E4 en BTC/XAUt/PAXG/ETH/ZEC + E3 en BNB)",
+  "strategy_map": {
+    "BTC": "defensive_breakout",
+    "XAUt": "defensive_breakout",
+    "PAXG": "defensive_breakout",
+    "ETH": "defensive_breakout",
+    "ZEC": "defensive_breakout",
+    "BNB": "momentum_pullback"
+  },
+  "positions": {},
+  "last_processed_candle_ts": {
+    "BTC": 1798466400,
+    "XAUt": 1798466400,
+    "PAXG": 1798466400,
+    "ETH": 1798466400,
+    "ZEC": 1798466400,
+    "BNB": 1798466400
+  },
+  "last_spot_prices": {
+    "BTC": 48710.0,
+    "XAUt": 3580.2,
+    "PAXG": 3573.55,
+    "ETH": 1543.18,
+    "ZEC": 789.0,
+    "BNB": 458.17
+  }
+}
