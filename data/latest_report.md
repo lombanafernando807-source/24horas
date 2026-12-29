@@ -1,5 +1,5 @@
-## 🕒 Reporte Horario Paper Trading — Ejecución #4
-**Fecha/Hora (UTC):** `2026-12-29 00:34:24 UTC` | **Modo:** Simulación sin dinero real | **Perfil:** `DEFENSIVE_MIX (E4 en BTC/XAUt/PAXG/ETH/ZEC + E3 en BNB)`
+## 🕒 Reporte Horario Paper Trading — Ejecución #5
+**Fecha/Hora (UTC):** `2026-12-29 01:34:13 UTC` | **Modo:** Simulación sin dinero real | **Perfil:** `DEFENSIVE_MIX (E4 en BTC/XAUt/PAXG/ETH/ZEC + E3 en BNB)`
 
 ### 💰 Resumen Financiero
 - **Balance total (Equity):** `$997.67 USD` *(Capital inicial: `$1,000.00 USD`)*
@@ -12,16 +12,15 @@
 ### 📊 Precios Actuales y Estado Técnico
 | Activo | Precio Actual | Cambio 1h | Estrategia | SuperTrend | %B | Ancho BB (pct) |
 | :--- | ---: | ---: | :---: | :---: | ---: | ---: |
-| **BTC** | $49,045.00 | +0.62% | `E4` | BAJISTA | 0.98 | p19 |
-| **XAUt** | $3,583.30 | +0.23% | `E4` | BAJISTA | 0.67 | p77 |
-| **PAXG** | $3,573.84 | +0.18% | `E4` | BAJISTA | 0.65 | p71 |
-| **ETH** | $1,574.55 | +0.95% | `E4` | BAJISTA | 1.01 | p46 |
-| **ZEC** | $815.42 | +1.56% | `E4` | BAJISTA | 0.98 | p69 |
-| **BNB** | $462.24 | +0.29% | `E3` | ALCISTA | 0.97 | p45 |
+| **BTC** | $48,963.90 | -0.16% | `E4` | BAJISTA | 0.85 | p22 |
+| **XAUt** | $3,594.20 | -0.01% | `E4` | BAJISTA | 0.70 | p74 |
+| **PAXG** | $3,589.68 | +0.03% | `E4` | BAJISTA | 0.73 | p70 |
+| **ETH** | $1,572.66 | -0.34% | `E4` | BAJISTA | 0.88 | p54 |
+| **ZEC** | $815.20 | -0.59% | `E4` | BAJISTA | 0.85 | p73 |
+| **BNB** | $461.63 | -0.32% | `E3` | ALCISTA | 0.80 | p46 |
 
 ### 🔄 Operaciones Simuladas en esta Hora
-- **OPEN SHORT `BNB`** (T00001, `E3`): qty `0.54601533` @ `$457.86` (nocional `$250.00`, fee `$0.2500`, PnL `$-0.25`, `+0.00R`) — *[E3 SHORT] Momentum ST(10,2.5) bajista, pullback a BB(20,2.2) media (458.13), fractal (460.42) y %B=0.49 ≥ 0.05.*
-- **CLOSE SHORT `BNB`** (T00001, `E3`): qty `0.54601533` @ `$461.20` (nocional `$251.82`, fee `$0.2518`, PnL `$-2.08`, `-1.33R`) — *Stop loss alcanzado ($461.07).*
+- **No hubo operaciones simuladas en esta hora.** Ningún activo cumplió simultáneamente las condiciones de entrada o salida de su estrategia asignada.
 
 ### 💼 Activos en Cartera (Posiciones Abiertas)
 - **100% en efectivo simulado (USD).** No hay posiciones abiertas actualmente.
