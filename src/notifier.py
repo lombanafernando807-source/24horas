@@ -87,6 +87,13 @@ def format_telegram_message(record: dict) -> str:
                 f"SL {_fmt_price(pos['stop_price'])} | PnL ${pos['unrealized_pnl_usd']:+.2f} ({pos['r_multiple']:+.2f}R)"
             )
 
+    warnings = record.get("warnings", [])
+    if warnings:
+        lines.append("")
+        lines.append("⚠️ Avisos / Filtros:")
+        for w in warnings[:4]:
+            lines.append(f"• {w}")
+
     return "\n".join(lines)[:4000]
 
 
@@ -117,21 +124,56 @@ def send_telegram_message(text: str, token: str, chat_id: str, timeout: int = 15
     return body
 
 
-def load_latest_notification_record(path: str = "data/notifications.jsonl") -> Optional[dict]:
+def load_recent_notification_records(path: str = "data/notifications.jsonl", limit: int = 2) -> List[dict]:
     if not os.path.exists(path):
-        return None
-    last_line = ""
+        return []
+    lines: List[str] = []
     with open(path, "r", encoding="utf-8") as f:
         for line in f:
             stripped = line.strip()
             if stripped:
-                last_line = stripped
-    return json.loads(last_line) if last_line else None
+                lines.append(stripped)
+    return [json.loads(x) for x in lines[-limit:]]
+
+
+def load_latest_notification_record(path: str = "data/notifications.jsonl") -> Optional[dict]:
+    recs = load_recent_notification_records(path, limit=1)
+    return recs[-1] if recs else None
+
+
+def should_skip_hourly_duplicate(
+    latest_ts: str,
+    prev_sent_ts: Optional[str],
+    has_trades: bool = False,
+) -> bool:
+    """Skip redundant alert only if same UTC hour already notified and there are no new trades."""
+    if has_trades or not prev_sent_ts:
+        return False
+    return latest_ts[:13] == prev_sent_ts[:13]
+
+
+LAST_SENT_PATH = os.path.join("data", "last_telegram_sent.txt")
+
+
+def _read_last_sent_ts() -> Optional[str]:
+    if not os.path.exists(LAST_SENT_PATH):
+        return None
+    with open(LAST_SENT_PATH, "r", encoding="utf-8") as f:
+        val = f.read().strip()
+        return val or None
+
+
+def _write_last_sent_ts(ts: str) -> None:
+    os.makedirs(os.path.dirname(LAST_SENT_PATH), exist_ok=True)
+    with open(LAST_SENT_PATH, "w", encoding="utf-8") as f:
+        f.write(ts.strip() + "\n")
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = argv if argv is not None else sys.argv[1:]
-    mode = args[0] if args else "report"
+    dedup_hourly = "--dedup-hourly" in args
+    positional = [a for a in args if not a.startswith("--")]
+    mode = positional[0] if positional else "report"
 
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -154,7 +196,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "✅ Conexión exitosa — Paper Trading 24horas\n"
             f"Hora: {now_cot}\n\n"
             "Las alertas horarias de BTC, XAUt, PAXG, ETH, ZEC y BNB ($1,000 USD simulados, "
-            "perfil DEFENSIVE_MIX) ya están activas en este chat."
+            "perfil DEFENSIVE_MIX + BE/filtro de comisiones) ya están activas en este chat."
         )
         send_telegram_message(msg, token, chat_id)
         print("Mensaje de prueba enviado a Telegram correctamente.")
@@ -162,12 +204,20 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     record = load_latest_notification_record()
     if record is not None:
+        ts_utc = record.get("timestamp_utc", "")
+        has_trades = bool(record.get("trades_this_hour"))
+        if dedup_hourly and should_skip_hourly_duplicate(ts_utc, _read_last_sent_ts(), has_trades=has_trades):
+            print(f"Alerta ya enviada en esta hora UTC ({ts_utc[:13]}); se omite duplicado.")
+            return 0
         msg = format_telegram_message(record)
     else:
+        ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         with open("data/latest_report.md", "r", encoding="utf-8") as f:
             msg = f.read()[:4000]
 
     send_telegram_message(msg, token, chat_id)
+    if ts_utc:
+        _write_last_sent_ts(ts_utc)
     print("Reporte horario enviado a Telegram correctamente.")
     return 0
 

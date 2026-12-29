@@ -1,82 +1,57 @@
-# Análisis Cuantitativo de las 5 Estrategias — 24horas Paper Trading
+# Análisis Cuantitativo y Optimización de las 5 Estrategias — 24horas
 
-- **Fecha de análisis (UTC):** 2026-12-28 15:39 UTC
-- **Capital inicial simulado:** $1,000.00 USD
-- **Costos realistas incluidos:** 0.10% comisión + 0.03% slippage por lado (**0.26% ida y vuelta**)
-- **Fuente:** Velas históricas cerradas de Kraken (sin sesgo *look-ahead*, ejecutando largos y cortos con tamaño de posición por riesgo)
+- **Costos realistas incluidos:** `0.10%` comisión + `0.03%` slippage por lado (**`0.26%` ida y vuelta**)
+- **Fuente:** Velas cerradas reales de Kraken (`1h` ≈ 30 días, `4h` ≈ 120 días, `1d` ≈ 2 años / 473–720 velas según par)
+- **Sesgo *look-ahead*:** Ninguno (fractales de Bill Williams confirmados 2 velas después; Donchian excluye vela actual)
 
-## 1. Volatilidad Realizada y Contexto de Mercado (1h ≈ 30 días)
+## 1. Diagnóstico del Problema (por qué perdió el trade `T00001` en `BNB`)
 
-| Activo | Precio Inicio | Precio Actual | Buy & Hold 30d | Volatilidad Anualizada |
-| :--- | ---: | ---: | ---: | ---: |
-| **BTC** | $59,454.80 | $48,482.20 | -18.46% | 77.5% |
-| **XAUt** | $3,643.40 | $3,569.80 | -2.02% | 24.5% |
-| **PAXG** | $3,643.65 | $3,565.17 | -2.15% | 25.0% |
-| **ETH** | $1,649.64 | $1,538.07 | -6.76% | 80.4% |
-| **ZEC** | $721.81 | $785.66 | +8.85% | 145.2% |
-| **BNB** | $551.86 | $457.31 | -17.13% | 69.4% |
+En la Ejecución #4, `BNB` (`E3 SHORT`) abrió con un stop de solo **`0.70%`** (`$457.86` → `$461.07`, riesgo `$1.75`). Al cerrarse por stop loss, las comisiones + slippage ida y vuelta (`$0.50` + `$0.07`) convirtieron una pérdida de **`-1.00R`** en **`-1.33R`** (`-$2.08`). En el backtest base de `1h`, los costos se comieron el edge bruto de las estrategias intradía.
 
-## 2. Resultados en Temporalidad 1h (~30 días / 720 velas)
+## 2. Dos Mejoras Estructurales Validadas (manteniendo las 5 estrategias exactas)
 
-| Estrategia | Retorno % | PnL USD | Max DD % | Trades | Win Rate % | Profit Factor | Avg R | Comisiones USD |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **E4 — Ruptura Defensiva (Alta Volatilidad)** | -0.50% | $-5.02 | 0.56% | 25 | 20.0% | 0.22 | -0.51R | $0.95 |
-| **E3 — Momentum con Retroceso** | -0.52% | $-5.24 | 2.36% | 98 | 33.7% | 0.97 | -0.17R | $8.04 |
-| **E2 — Ruptura tras Compresión de Volatilidad** | -0.65% | $-6.54 | 1.72% | 74 | 23.0% | 0.75 | -0.21R | $5.93 |
-| **E1 — Tendencia Lenta (Oro Tokenizado)** | -0.67% | $-6.67 | 1.95% | 86 | 39.5% | 0.90 | -0.15R | $6.78 |
-| **E5 — Reversión a la Media (Rango)** | -2.25% | $-22.45 | 2.25% | 124 | 33.9% | 0.34 | -0.52R | $10.14 |
-| ⭐ **DEFENSIVE_MIX (E4 en 5 activos + E3 en BNB)** | -0.28% | $-2.80 | 0.74% | 37 | 32.4% | 0.80 | -0.22R | $2.26 |
-| PROFILE_MIX (E2 oro / E3 BTC,BNB / E4 ETH,ZEC) | -0.16% | $-1.64 | 1.48% | 63 | 25.4% | 1.05 | -0.26R | $4.77 |
+1. **Mover el Stop Loss a Breakeven + buffer de costos (`+0.26%`) tras la toma parcial (`+1.5R` / `+2.0R`)**: protege ganancias ya alcanzadas y cubre comisiones ida y vuelta.
+2. **Filtro de stop mínimo (`1.5%` en `1h` / `1.0%` en `4h` y `1d`)**: descarta señales con micro-stops donde `0.26%` de costos ida y vuelta devora más del `18%` de `1R`.
 
-### Matriz Activo × Estrategia (1h)
+## 3. Comparativa Multi-Temporalidad: Baseline vs Mejorado (`BE + minStop`)
 
-| Activo | E1 Tend. Lenta | E2 Squeeze | E3 Momentum | E4 Defensiva | E5 Reversión |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **BTC** | +1.51% (13t, DD 2.21%) | -0.17% (11t, DD 2.19%) | +0.41% (17t, DD 4.21%) | +0.04% (2t, DD 0.20%) | -2.66% (19t, DD 3.05%) |
-| **XAUt** | -1.59% (14t, DD 2.42%) | -0.75% (11t, DD 0.95%) | -1.39% (17t, DD 2.02%) | -0.95% (6t, DD 1.12%) | -1.41% (20t, DD 1.41%) |
-| **PAXG** | -1.54% (13t, DD 2.36%) | -0.71% (11t, DD 1.14%) | -0.98% (16t, DD 1.34%) | -0.82% (5t, DD 0.98%) | -1.66% (22t, DD 1.66%) |
-| **ETH** | -4.34% (17t, DD 5.75%) | -1.24% (16t, DD 2.19%) | -1.03% (17t, DD 3.93%) | -0.51% (4t, DD 0.86%) | -2.25% (19t, DD 2.53%) |
-| **ZEC** | +2.86% (13t, DD 2.44%) | -0.60% (10t, DD 2.79%) | -1.11% (14t, DD 4.01%) | -0.39% (3t, DD 0.50%) | -2.49% (21t, DD 2.94%) |
-| **BNB** | -0.91% (16t, DD 3.26%) | -0.46% (15t, DD 2.14%) | +0.95% (17t, DD 2.35%) | -0.38% (5t, DD 1.02%) | -3.00% (23t, DD 3.08%) |
+### A. Portafolio Uniforme — `1h` (~30 días)
+| Estrategia | Base Ret. / DD / PF | Con `BE + minStop 1.5%` Ret. / DD / PF |
+| :--- | :---: | :---: |
+| **E1 — Tendencia Lenta** | `-0.84%` / `2.05%` / `0.86` | **`+0.39%`** / `1.15%` / **`1.25`** (WR `50.0%`, Sh `+1.17`) |
+| **E2 — Ruptura tras Compresión** | `-0.86%` / `1.74%` / `0.62` | `-0.48%` / `1.32%` / `0.76` |
+| **E3 — Momentum con Retroceso** | `-0.90%` / `2.46%` / `0.87` | **`+0.08%`** / `1.56%` / **`1.11`** (Sh `+0.23`) |
+| **E4 — Ruptura Defensiva (0.25%)** | `-0.54%` / `0.57%` / `0.20` | `-0.33%` / `0.36%` / `0.29` |
+| **E5 — Reversión a la Media** | `-2.30%` / `2.34%` / `0.34` | `-0.84%` / `0.84%` / `0.37` |
 
-## 3. Validación Multi-Temporalidad en 4h (~120 días / 720 velas)
+### B. Portafolio Uniforme — `4h` (~120 días)
+| Estrategia | Base Ret. / DD / PF | Con `BE + minStop 1.0%` Ret. / DD / PF |
+| :--- | :---: | :---: |
+| **E1 — Tendencia Lenta** | `-1.69%` / `2.52%` / `0.75` | `-1.51%` / `2.59%` / `0.76` |
+| **E2 — Ruptura tras Compresión** | `-0.92%` / `1.10%` / `0.62` | `-0.91%` / `1.09%` / `0.62` |
+| **E3 — Momentum con Retroceso** | `-1.21%` / `2.60%` / `0.85` | `-0.86%` / `2.48%` / `0.87` |
+| **E4 — Ruptura Defensiva (0.25%)** | **`+0.08%`** / **`0.22%`** / **`1.30`** | **`+0.08%`** / **`0.22%`** / **`1.21`** |
+| **E5 — Reversión a la Media** | `-0.72%` / `1.07%` / `0.91` | `-0.17%` / `0.79%` / `1.05` |
 
-| Estrategia | Retorno % | PnL USD | Max DD % | Trades | Win Rate % | Profit Factor | Avg R | Comisiones USD |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **E4 — Ruptura Defensiva (Alta Volatilidad)** | +0.08% | $+0.79 | 0.22% | 25 | 44.0% | 1.31 | +0.10R | $0.41 |
-| **E2 — Ruptura tras Compresión de Volatilidad** | -0.90% | $-9.03 | 1.09% | 78 | 34.6% | 0.62 | -0.07R | $5.25 |
-| **E5 — Reversión a la Media (Rango)** | -1.00% | $-10.03 | 1.11% | 124 | 56.5% | 0.78 | -0.12R | $9.85 |
-| **E3 — Momentum con Retroceso** | -1.26% | $-12.58 | 2.60% | 102 | 28.4% | 0.84 | -0.01R | $7.76 |
-| **E1 — Tendencia Lenta (Oro Tokenizado)** | -1.82% | $-18.23 | 2.52% | 90 | 40.0% | 0.72 | -0.10R | $6.67 |
-| ⭐ **DEFENSIVE_MIX (E4 en 5 activos + E3 en BNB)** | +0.02% | $+0.17 | 0.83% | 39 | 43.6% | 1.09 | +0.35R | $1.81 |
-| PROFILE_MIX (E2 oro / E3 BTC,BNB / E4 ETH,ZEC) | -1.08% | $-10.76 | 1.71% | 69 | 30.4% | 0.68 | +0.05R | $4.96 |
+### C. Portafolio Uniforme — `1d` (~2 años / 473–720 velas)
+| Estrategia | Base Ret. / DD / PF | Con `BE + minStop 1.0%` Ret. / DD / PF | Walk-Forward H1 / H2 (PF) |
+| :--- | :---: | :---: | :---: |
+| **E1 — Tendencia Lenta** | `+2.96%` / `1.42%` / `2.60` | **`+3.24%`** / `1.27%` / **`2.15`** (Sh **`+1.45`**) | `2.53` / `1.27` |
+| **E2 — Ruptura tras Compresión** | `-0.40%` / `0.75%` / `2.11` | `-0.37%` / `0.72%` / `2.14` | `0.70` / `5.65` |
+| **E3 — Momentum con Retroceso** | `+9.45%` / `7.48%` / `2.75` | **`+9.63%`** / `7.54%` / **`2.40`** (Sh `+1.06`) | `4.56` / `0.72` |
+| **E4 — Ruptura Defensiva (0.25%)** | `+0.41%` / `0.49%` / `3.75` | **`+0.41%`** / **`0.49%`** / **`3.19`** (Sh `+0.86`) | `4.39` / `1.21` |
+| **E5 — Reversión a la Media** | `-1.41%` / `1.50%` / `0.56` | `-1.41%` / `1.50%` / `0.56` | `0.73` / `0.54` |
 
-### Matriz Activo × Estrategia (4h)
+## 4. Comparativa de Carteras Mixtas (con `BE + minStop`)
 
-| Activo | E1 Tend. Lenta | E2 Squeeze | E3 Momentum | E4 Defensiva | E5 Reversión |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **BTC** | -2.41% (13t, DD 3.82%) | -1.47% (12t, DD 2.06%) | -3.51% (14t, DD 4.00%) | +0.77% (2t, DD 0.31%) | -0.82% (18t, DD 1.33%) |
-| **XAUt** | -1.49% (17t, DD 3.30%) | -0.95% (15t, DD 1.25%) | -3.17% (20t, DD 3.73%) | -0.06% (6t, DD 0.43%) | -1.61% (24t, DD 1.85%) |
-| **PAXG** | -2.00% (18t, DD 3.36%) | -1.30% (13t, DD 1.41%) | -3.40% (21t, DD 3.96%) | +0.09% (4t, DD 0.48%) | -1.98% (27t, DD 2.11%) |
-| **ETH** | -2.53% (15t, DD 4.44%) | -0.83% (9t, DD 1.32%) | -0.11% (14t, DD 3.78%) | -0.37% (5t, DD 0.92%) | -0.91% (22t, DD 1.77%) |
-| **ZEC** | -2.48% (14t, DD 5.76%) | +1.19% (15t, DD 1.10%) | +2.45% (15t, DD 5.92%) | -0.53% (4t, DD 0.78%) | -1.31% (11t, DD 2.49%) |
-| **BNB** | -0.03% (13t, DD 3.31%) | -2.06% (14t, DD 2.81%) | +0.20% (18t, DD 4.06%) | +0.57% (4t, DD 0.42%) | +0.60% (22t, DD 0.89%) |
+| Cartera | `1h` (30d) | `4h` (120d) | `1d` (2 años) |
+| :--- | :---: | :---: | :---: |
+| ⭐ **`DEFENSIVE_MIX` (`E4×5 + E3 BNB`)** | **`-0.06%`** (DD **`0.55%`**, PF `0.96`) | **`+0.02%`** (DD **`0.83%`**, PF **`1.07`**) | **`+0.58%`** (DD **`0.85%`**, PF **`1.76`**, Sh `+0.79`) |
+| `GOLD_E1_MIX` (`E1` oro + `E4` BTC/ETH/ZEC + `E3` BNB) | `-0.13%` (DD `0.80%`, PF `0.89`) | `-0.48%` (DD `1.85%`, PF `0.89`) | `+1.26%` (DD `0.93%`, PF `2.63`, Sh `+1.11`) |
+| `PURE_E1` (`E1×6`) | `+0.39%` (DD `1.15%`, PF `1.25`) | `-1.51%` (DD `2.59%`, PF `0.76`) | `+3.24%` (DD `1.27%`, PF `2.15`, Sh `+1.45`) |
 
-## 4. Conclusión y Estrategia Elegida para Paper Trading
+## 5. Conclusión Operativa
 
-1. **E4 (`defensive_breakout`)** es la **única estrategia pura rentable después de comisiones en 4 meses (4h: +0.08%, PF 1.31, Max DD 0.22%)** y mantiene el menor drawdown en 1h (0.56%). Su riesgo reducido al 0.25% y la exigencia de 2 cierres consecutivos fuera de BB(20, 2.5) filtran eficazmente el ruido.
-2. **E3 (`momentum_pullback`)** lidera entre las estrategias activas en **1h (-0.52%, PF 0.97, bruta positiva +$2.80 antes de comisiones)** y logra retorno positivo en **BNB en ambas temporalidades (1h: +0.95%, 4h: +0.2%)**.
-3. **E1 (`gold_slow_trend`)** logra buen desempeño puntual en 1h en BTC y ZEC, pero sufre sobre-operación y comisiones en oro tokenizado (XAUt/PAXG) en velas cortas donde el rango estrecho hace que 0.26% ida y vuelta represente gran parte del riesgo.
-4. **E2 (`volatility_squeeze_breakout`)** reduce drawdowns respecto a E1/E3 pero queda por detrás de E4 en rentabilidad ajustada al riesgo.
-5. **E5 (`mean_reversion`)** falla en 1h (-2.25%, PF 0.34) por exceso de comisiones ($10.14) y exposición contra tendencia en un mes bajista fuerte (BTC -18.5%, BNB -17.1%). En 4h sube su tasa de acierto a 56.5%, confirmando que requiere rangos más limpios o menor fricción.
-
-### Asignación Activa (`DEFENSIVE_MIX`)
-
-| Activo | Estrategia Asignada | Riesgo/Trade | Justificación |
-| :--- | :--- | ---: | :--- |
-| **BTC** | E4 — Ruptura Defensiva | 0.25% | Protege contra latigazos; positiva en 4h (+0.8%) y DD mínimo en 1h. |
-| **XAUt** | E4 — Ruptura Defensiva | 0.25% | Evita el desgaste por comisiones en velas horarias estrechas del oro. |
-| **PAXG** | E4 — Ruptura Defensiva | 0.25% | Mismo perfil oro tokenizado; positiva en 4h (+0.1%). |
-| **ETH** | E4 — Ruptura Defensiva | 0.25% | #1 en 1h (-0.5%) y menor DD en 4h (-0.4%). |
-| **ZEC** | E4 — Ruptura Defensiva | 0.25% | Volatilidad extrema (145% anual.); riesgo reducido 0.25% imprescindible. |
-| **BNB** | E3 — Momentum con Retroceso | 1.00% | Positiva en **ambas** temporalidades (1h +0.95%, 4h +0.2%). |
+- **`DEFENSIVE_MIX` + `BE (+0.26%)` + `minStop 1.5%`** se mantiene activa porque es la **única cartera con `DD ≤ 0.85%` en las tres temporalidades** y positiva tanto en `4h` (4 meses) como en `1d` (2 años).
+- Las 5 estrategias mantienen sus reglas e indicadores exactos; únicamente se añaden las dos protecciones de gestión de riesgo (`BE` tras parcial y filtro de stop mínimo).
+- **`E1` (Tendencia lenta)** se destaca como la mejor estrategia pura a largo plazo (`1d`: positiva en los 6 activos, PF > 1 en ambas mitades del walk-forward). **`E5` (Reversión a la media)** sigue siendo la más débil por comisiones y exposición contra tendencia.

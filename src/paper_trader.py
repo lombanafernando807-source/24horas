@@ -34,6 +34,13 @@ EQUITY_CSV_PATH = os.path.join(DATA_DIR, "equity_curve.csv")
 NOTIFICATIONS_JSONL_PATH = os.path.join(DATA_DIR, "notifications.jsonl")
 LATEST_REPORT_PATH = os.path.join(DATA_DIR, "latest_report.md")
 
+# Risk-management improvements validated across 1h (30d), 4h (120d), and 1d (2y) backtests:
+# 1. Move stop to breakeven + round-trip cost buffer (0.26%) after partial TP.
+# 2. Skip 1h entries where stop distance < 1.5% so 0.26% RT fees/slippage don't erode >18% of 1R.
+MOVE_STOP_TO_BE_AFTER_PARTIAL = True
+BE_FEE_BUFFER = 0.0026
+MIN_STOP_PCT_1H = 0.015
+
 TRADES_CSV_HEADERS = [
     "timestamp_utc",
     "trade_id",
@@ -310,6 +317,18 @@ def run_tick(
                         pos["realized_pnl_usd"] = pos.get("realized_pnl_usd", 0.0) + pnl
                         pos["fees_paid_usd"] = pos.get("fees_paid_usd", 0.0) + fee
                         pos["partial_done"] = True
+                        be_note = ""
+                        if MOVE_STOP_TO_BE_AFTER_PARTIAL:
+                            if pos["side"] == "LONG":
+                                be_stop = pos["entry_price"] * (1.0 + BE_FEE_BUFFER)
+                                if be_stop > pos["stop_price"]:
+                                    pos["stop_price"] = round(be_stop, 6)
+                                    be_note = f" Stop movido a breakeven+costos ({_fmt_price(pos['stop_price'])})."
+                            else:
+                                be_stop = pos["entry_price"] * (1.0 - BE_FEE_BUFFER)
+                                if be_stop < pos["stop_price"]:
+                                    pos["stop_price"] = round(be_stop, 6)
+                                    be_note = f" Stop movido a breakeven+costos ({_fmt_price(pos['stop_price'])})."
                         ev = {
                             "timestamp_utc": now_iso,
                             "trade_id": pos["trade_id"],
@@ -327,7 +346,7 @@ def run_tick(
                             "stop_price": round(pos["stop_price"], 6),
                             "reason": (
                                 f"Toma parcial ({int(spec.partial_tp_frac*100)}%) en "
-                                f"+{spec.partial_tp_r}R ({_fmt_price(tp_price)})."
+                                f"+{spec.partial_tp_r}R ({_fmt_price(tp_price)}).{be_note}"
                             ),
                         }
                         trade_events.append(ev)
@@ -392,6 +411,14 @@ def run_tick(
             # ── Check entry if flat ─────────────────────────────────────────
             if asset not in st["positions"]:
                 sig = evaluate_entry_signal(candles, i, spec, ind)
+                if sig is not None:
+                    stop_dist_pct = abs(sig.entry_price - sig.stop_price) / sig.entry_price if sig.entry_price > 0 else 0.0
+                    if stop_dist_pct < MIN_STOP_PCT_1H:
+                        warnings.append(
+                            f"{asset}: señal {spec.code} {sig.side} filtrada por stop muy estrecho "
+                            f"({stop_dist_pct*100:.2f}% < {MIN_STOP_PCT_1H*100:.1f}%, evita desgaste por comisiones)."
+                        )
+                        sig = None
                 if sig is not None:
                     fill = _apply_slippage(sig.entry_price, sig.side, True)
                     stop_dist = abs(fill - sig.stop_price)

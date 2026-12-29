@@ -2,8 +2,9 @@ name: Hourly Paper Trading Simulation
 
 on:
   schedule:
-    - cron: '7 * * * *' # Ejecuta cada hora al minuto :07 UTC (evita congestión del minuto :00 en GitHub Actions)
-  workflow_dispatch:    # Permite ejecutar manualmente para pruebas
+    - cron: '5 * * * *'  # Intento principal cada hora (:05 UTC)
+    - cron: '35 * * * *' # Respaldo en la misma hora (:35 UTC) por si GitHub omite el :05
+  workflow_dispatch:     # Permite ejecutar manualmente o desde un cron externo puntual
     inputs:
       test_telegram:
         description: "Enviar también un mensaje de prueba a Telegram"
@@ -44,7 +45,25 @@ jobs:
       - name: Execute hourly paper trading cycle
         run: python3 -m src.paper_trader run
 
+      - name: Send Telegram notification
+        id: telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_TELEGRAM: ${{ inputs.test_telegram }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$TEST_TELEGRAM" = "true" ]; then
+            python3 -m src.notifier test
+          fi
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            python3 -m src.notifier report --dedup-hourly
+          else
+            python3 -m src.notifier report
+          fi
+
       - name: Commit and push updated state & historical logs
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -56,12 +75,16 @@ jobs:
           fi
 
       - name: Post hourly notification to GitHub Issue
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           python3 - <<'PY'
           import json, os, subprocess
+
+          if not os.path.exists("data/latest_report.md"):
+              raise SystemExit(0)
 
           repo = os.environ["REPO"]
           title = "📊 Registro Horario — Paper Trading 24horas"
@@ -83,9 +106,9 @@ jobs:
               intro = (
                   "Hilo automático de notificaciones horarias para la simulación **paper trading** "
                   "de `BTC`, `XAUt`, `PAXG`, `ETH`, `ZEC` y `BNB` (`$1,000 USD` iniciales, sin dinero real).\n\n"
-                  "Cada hora en punto UTC el workflow `.github/workflows/paper_trading.yml` publica "
-                  "un nuevo comentario con precios, operaciones ejecutadas con motivo (o aviso explícito "
-                  "de sin operaciones), balance total, PnL y activos en cartera."
+                  "El workflow `.github/workflows/paper_trading.yml` publica el reporte con precios, "
+                  "operaciones ejecutadas con motivo (o aviso explícito de sin operaciones), balance total, "
+                  "PnL y activos en cartera."
               )
               created = subprocess.check_output(
                   [
@@ -106,25 +129,15 @@ jobs:
           print(f"Posted hourly report comment to issue #{issue_num}")
           PY
 
-      - name: Send Telegram notification
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TEST_TELEGRAM: ${{ inputs.test_telegram }}
-        run: |
-          if [ "$TEST_TELEGRAM" = "true" ]; then
-            python3 -m src.notifier test
-          fi
-          python3 -m src.notifier report
-
       - name: Optional Discord notification
+        if: always()
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
           python3 - <<'PY'
           import json, os, urllib.request
           url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-          if not url:
+          if not url or not os.path.exists("data/latest_report.md"):
               print("Discord no configurado; se omite envío.")
               raise SystemExit(0)
           with open("data/latest_report.md", "r", encoding="utf-8") as f:

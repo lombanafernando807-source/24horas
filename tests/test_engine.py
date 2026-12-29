@@ -156,6 +156,35 @@ class TestStrategiesAndPaperTrader(unittest.TestCase):
         self.assertIn("Balance total:", tg_msg)
         self.assertIn("BTC:", tg_msg)
 
+    def test_hourly_dedup_logic(self) -> None:
+        from src.notifier import should_skip_hourly_duplicate
+
+        self.assertTrue(should_skip_hourly_duplicate("2026-12-29 01:35:00 UTC", "2026-12-29 01:07:00 UTC", False))
+        self.assertFalse(should_skip_hourly_duplicate("2026-12-29 01:35:00 UTC", "2026-12-29 01:07:00 UTC", True))
+        self.assertFalse(should_skip_hourly_duplicate("2026-12-29 02:05:00 UTC", "2026-12-29 01:07:00 UTC", False))
+        self.assertFalse(should_skip_hourly_duplicate("2026-12-29 01:07:00 UTC", None, False))
+
+    def test_min_stop_filter_skips_micro_stops(self) -> None:
+        # Build flat base then tiny breakout where E4 stop is < 1.5%
+        ts0 = 1798000000
+        cs: list[Candle] = []
+        for i in range(60):
+            p = 100.0 + (0.05 if i % 2 == 0 else -0.05)
+            cs.append(Candle(timestamp=ts0 + i * 3600, open=p, high=p + 0.08, low=p - 0.08, close=p, volume=100.0))
+        cs.append(Candle(timestamp=ts0 + 60 * 3600, open=100.0, high=100.5, low=99.98, close=100.45, volume=200.0))
+        cs.append(Candle(timestamp=ts0 + 61 * 3600, open=100.45, high=100.9, low=100.4, close=100.85, volume=200.0))
+        cs.append(Candle(timestamp=ts0 + 62 * 3600, open=100.85, high=100.95, low=100.75, close=100.9, volume=200.0))
+
+        st = _fresh_state({"BTC": "defensive_breakout", **{a: "defensive_breakout" for a in ASSETS}})
+        rec = run_tick(
+            state=st,
+            closed_candles_override={a: cs for a in ASSETS},
+            spot_prices_override={a: 100.9 for a in ASSETS},
+            persist=False,
+        )
+        self.assertEqual(rec["trades_count"], 0)
+        self.assertTrue(any("stop muy estrecho" in w for w in rec["warnings"]))
+
 
 if __name__ == "__main__":
     unittest.main()
