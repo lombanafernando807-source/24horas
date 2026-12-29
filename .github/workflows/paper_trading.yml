@@ -2,7 +2,7 @@ name: Hourly Paper Trading Simulation
 
 on:
   schedule:
-    - cron: '0 * * * *' # Ejecuta automáticamente cada hora en punto (UTC)
+    - cron: '7 * * * *' # Ejecuta cada hora al minuto :07 UTC (evita congestión del minuto :00 en GitHub Actions)
   workflow_dispatch:    # Permite ejecutar manualmente para pruebas
     inputs:
       test_telegram:
