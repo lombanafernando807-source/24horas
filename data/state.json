@@ -2,16 +2,16 @@
   "schema_version": 1,
   "mode": "PAPER_TRADING",
   "created_at_utc": "2026-12-28 15:39:32 UTC",
-  "updated_at_utc": "2026-12-29 17:52:06 UTC",
-  "run_count": 9,
+  "updated_at_utc": "2026-12-29 22:48:40 UTC",
+  "run_count": 10,
   "initial_capital_usd": 1000.0,
-  "cash_balance_usd": 997.6732630101504,
+  "cash_balance_usd": 997.6357752470814,
   "realized_pnl_usd": -2.076736989849577,
-  "total_fees_usd": 0.5018249120777718,
+  "total_fees_usd": 0.5393126751468549,
   "closed_trades_count": 1,
   "winning_trades_count": 0,
   "losing_trades_count": 1,
-  "next_trade_seq": 2,
+  "next_trade_seq": 3,
   "strategy_profile": "DEFENSIVE_MIX (E4 en BTC/XAUt/PAXG/ETH/ZEC + E3 en BNB)",
   "strategy_map": {
     "BTC": "defensive_breakout",
@@ -21,21 +21,41 @@
     "ZEC": "defensive_breakout",
     "BNB": "momentum_pullback"
   },
-  "positions": {},
+  "positions": {
+    "ZEC": {
+      "trade_id": "T00002",
+      "asset": "ZEC",
+      "strategy_id": "defensive_breakout",
+      "strategy_code": "E4",
+      "side": "LONG",
+      "entry_price": 862.95881,
+      "stop_price": 805.543346,
+      "initial_risk_per_unit": 57.415464,
+      "qty": 0.04344096454509007,
+      "remaining_qty": 0.04344096454509007,
+      "partial_done": false,
+      "bars_held": 4,
+      "entry_ts": 1798567200,
+      "entry_utc": "2026-12-29 22:48:40 UTC",
+      "realized_pnl_usd": -0.037487763069083115,
+      "fees_paid_usd": 0.037487763069083115,
+      "reason": "[E4 LONG] Ruptura defensiva: 2 cierres fuera de BB(20,2.5) sup + ruptura máx 20v (853.19) con ST(14,4) alcista. Riesgo 0.25%."
+    }
+  },
   "last_processed_candle_ts": {
-    "BTC": 1798560000,
-    "XAUt": 1798560000,
-    "PAXG": 1798560000,
-    "ETH": 1798560000,
-    "ZEC": 1798560000,
-    "BNB": 1798560000
+    "BTC": 1798578000,
+    "XAUt": 1798578000,
+    "PAXG": 1798578000,
+    "ETH": 1798578000,
+    "ZEC": 1798578000,
+    "BNB": 1798578000
   },
   "last_spot_prices": {
-    "BTC": 48072.4,
-    "XAUt": 3539.7,
-    "PAXG": 3529.17,
-    "ETH": 1536.48,
-    "ZEC": 865.75,
-    "BNB": 457.13
+    "BTC": 48104.8,
+    "XAUt": 3534.8,
+    "PAXG": 3525.79,
+    "ETH": 1536.98,
+    "ZEC": 872.79,
+    "BNB": 457.37
   }
 }

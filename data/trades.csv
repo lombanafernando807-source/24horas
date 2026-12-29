@@ -1,3 +1,4 @@
 timestamp_utc,trade_id,asset,strategy_id,strategy_code,action,side,qty,price,notional_usd,fee_usd,realized_pnl_usd,r_multiple,stop_price,reason
 2026-12-29 00:34:24 UTC,T00001,BNB,momentum_pullback,E3,OPEN,SHORT,0.54601533,457.8626,250.0,0.25,-0.25,0.0,461.066516,"[E3 SHORT] Momentum ST(10,2.5) bajista, pullback a BB(20,2.2) media (458.13), fractal (460.42) y %B=0.49 ≥ 0.05."
 2026-12-29 00:34:24 UTC,T00001,BNB,momentum_pullback,E3,CLOSE,SHORT,0.54601533,461.204836,251.82,0.2518,-2.0767,-1.33,461.066516,Stop loss alcanzado ($461.07).
+2026-12-29 22:48:40 UTC,T00002,ZEC,defensive_breakout,E4,OPEN,LONG,0.04344096,862.95881,37.49,0.0375,-0.0375,0.0,805.543346,"[E4 LONG] Ruptura defensiva: 2 cierres fuera de BB(20,2.5) sup + ruptura máx 20v (853.19) con ST(14,4) alcista. Riesgo 0.25%."
