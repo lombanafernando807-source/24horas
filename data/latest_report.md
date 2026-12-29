@@ -1,5 +1,5 @@
-## 🕒 Reporte Horario Paper Trading — Ejecución #5
-**Fecha/Hora (UTC):** `2026-12-29 01:34:13 UTC` | **Modo:** Simulación sin dinero real | **Perfil:** `DEFENSIVE_MIX (E4 en BTC/XAUt/PAXG/ETH/ZEC + E3 en BNB)`
+## 🕒 Reporte Horario Paper Trading — Ejecución #6
+**Fecha/Hora (UTC):** `2026-12-29 08:49:21 UTC` | **Modo:** Simulación sin dinero real | **Perfil:** `DEFENSIVE_MIX (E4 en BTC/XAUt/PAXG/ETH/ZEC + E3 en BNB)`
 
 ### 💰 Resumen Financiero
 - **Balance total (Equity):** `$997.67 USD` *(Capital inicial: `$1,000.00 USD`)*
@@ -12,12 +12,12 @@
 ### 📊 Precios Actuales y Estado Técnico
 | Activo | Precio Actual | Cambio 1h | Estrategia | SuperTrend | %B | Ancho BB (pct) |
 | :--- | ---: | ---: | :---: | :---: | ---: | ---: |
-| **BTC** | $48,963.90 | -0.16% | `E4` | BAJISTA | 0.85 | p22 |
-| **XAUt** | $3,594.20 | -0.01% | `E4` | BAJISTA | 0.70 | p74 |
-| **PAXG** | $3,589.68 | +0.03% | `E4` | BAJISTA | 0.73 | p70 |
-| **ETH** | $1,572.66 | -0.34% | `E4` | BAJISTA | 0.88 | p54 |
-| **ZEC** | $815.20 | -0.59% | `E4` | BAJISTA | 0.85 | p73 |
-| **BNB** | $461.63 | -0.32% | `E3` | ALCISTA | 0.80 | p46 |
+| **BTC** | $48,729.90 | -0.87% | `E4` | BAJISTA | 0.30 | p22 |
+| **XAUt** | $3,604.20 | -0.01% | `E4` | BAJISTA | 0.85 | p82 |
+| **PAXG** | $3,596.03 | +0.05% | `E4` | BAJISTA | 0.87 | p82 |
+| **ETH** | $1,561.49 | -1.01% | `E4` | BAJISTA | 0.46 | p73 |
+| **ZEC** | $818.75 | -1.12% | `E4` | ALCISTA | 0.59 | p77 |
+| **BNB** | $462.32 | -0.47% | `E3` | ALCISTA | 0.51 | p43 |
 
 ### 🔄 Operaciones Simuladas en esta Hora
 - **No hubo operaciones simuladas en esta hora.** Ningún activo cumplió simultáneamente las condiciones de entrada o salida de su estrategia asignada.
