@@ -5,3 +5,4 @@ timestamp_utc,trade_id,asset,strategy_id,strategy_code,action,side,qty,price,not
 2026-12-30 23:44:32 UTC,T00002,ZEC,defensive_breakout,E4,PARTIAL_TP,LONG,0.01737639,977.496401,16.99,0.017,1.9733,2.0,865.202503,Toma parcial (40%) en +2.0R ($977.79). Stop movido a breakeven+costos ($865.20).
 2026-12-31 01:16:28 UTC,T00003,BTC,defensive_breakout,E4,OPEN,LONG,0.00133698,49962.48425,66.8,0.0668,-0.0668,0.0,48086.676711,"[E4 LONG] Ruptura defensiva: 2 cierres fuera de BB(20,2.5) sup + ruptura máx 20v (49923.50) con ST(14,4) alcista. Riesgo 0.25%."
 2026-12-31 08:31:49 UTC,T00004,ETH,defensive_breakout,E4,OPEN,LONG,0.03620139,1640.401973,59.38,0.0594,-0.0594,0.0,1570.940186,"[E4 LONG] Ruptura defensiva: 2 cierres fuera de BB(20,2.5) sup + ruptura máx 20v (1639.01) con ST(14,4) alcista. Riesgo 0.25%."
+2026-12-31 17:48:58 UTC,T00003,BTC,defensive_breakout,E4,CLOSE,LONG,0.00133698,49089.46874,65.63,0.0656,-1.2328,-0.52,48086.676711,Cambio de dirección en SuperTrend.
