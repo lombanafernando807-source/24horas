@@ -2,8 +2,8 @@
   "schema_version": 1,
   "mode": "PAPER_TRADING",
   "created_at_utc": "2026-12-28 15:39:32 UTC",
-  "updated_at_utc": "2026-12-31 09:14:35 UTC",
-  "run_count": 20,
+  "updated_at_utc": "2026-12-31 16:41:50 UTC",
+  "run_count": 21,
   "initial_capital_usd": 1000.0,
   "cash_balance_usd": 999.4828556247753,
   "realized_pnl_usd": -0.10347297120026466,
@@ -34,7 +34,7 @@
       "qty": 0.04344096454509007,
       "remaining_qty": 0.02606457872705404,
       "partial_done": true,
-      "bars_held": 39,
+      "bars_held": 46,
       "entry_ts": 1798567200,
       "entry_utc": "2026-12-29 22:48:40 UTC",
       "realized_pnl_usd": 1.9357762555802291,
@@ -53,7 +53,7 @@
       "qty": 0.0013369793318379407,
       "remaining_qty": 0.0013369793318379407,
       "partial_done": false,
-      "bars_held": 8,
+      "bars_held": 15,
       "entry_ts": 1798678800,
       "entry_utc": "2026-12-31 01:16:28 UTC",
       "realized_pnl_usd": -0.06679880880952864,
@@ -72,7 +72,7 @@
       "qty": 0.036201390344154157,
       "remaining_qty": 0.036201390344154157,
       "partial_done": false,
-      "bars_held": 6,
+      "bars_held": 13,
       "entry_ts": 1798686000,
       "entry_utc": "2026-12-31 08:31:49 UTC",
       "realized_pnl_usd": -0.05938483214589363,
@@ -81,19 +81,19 @@
     }
   },
   "last_processed_candle_ts": {
-    "BTC": 1798704000,
-    "XAUt": 1798704000,
-    "PAXG": 1798704000,
-    "ETH": 1798704000,
-    "ZEC": 1798704000,
-    "BNB": 1798704000
+    "BTC": 1798729200,
+    "XAUt": 1798729200,
+    "PAXG": 1798729200,
+    "ETH": 1798729200,
+    "ZEC": 1798729200,
+    "BNB": 1798729200
   },
   "last_spot_prices": {
-    "BTC": 51032.1,
-    "XAUt": 3555.6,
-    "PAXG": 3547.22,
-    "ETH": 1637.66,
-    "ZEC": 1041.01,
-    "BNB": 474.57
+    "BTC": 49143.0,
+    "XAUt": 3558.8,
+    "PAXG": 3550.51,
+    "ETH": 1583.76,
+    "ZEC": 1010.89,
+    "BNB": 460.78
   }
 }
