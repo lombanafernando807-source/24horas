@@ -2,8 +2,8 @@
   "schema_version": 1,
   "mode": "PAPER_TRADING",
   "created_at_utc": "2026-12-28 15:39:32 UTC",
-  "updated_at_utc": "2026-12-31 01:16:28 UTC",
-  "run_count": 17,
+  "updated_at_utc": "2026-12-31 01:37:25 UTC",
+  "run_count": 18,
   "initial_capital_usd": 1000.0,
   "cash_balance_usd": 999.5422404569211,
   "realized_pnl_usd": -0.10347297120026466,
@@ -70,11 +70,11 @@
     "BNB": 1798675200
   },
   "last_spot_prices": {
-    "BTC": 51497.8,
-    "XAUt": 3511.0,
-    "PAXG": 3504.79,
-    "ETH": 1649.33,
-    "ZEC": 999.44,
-    "BNB": 474.13
+    "BTC": 51011.3,
+    "XAUt": 3522.9,
+    "PAXG": 3512.08,
+    "ETH": 1638.3,
+    "ZEC": 992.07,
+    "BNB": 470.87
   }
 }
